@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Skill Calculator — How Much Time Will You Reclaim?</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+:root {
+  --orange: #FF6719;
+  --orange-light: #FF8A4C;
+  --orange-dark: #E55A10;
+  --bg-dark: #0D0D0D;
+  --bg-card: #1A1A1A;
+  --bg-input: #242424;
+  --border: #333;
+  --text: #F5F5F5;
+  --text-muted: #999;
+  --text-dim: #666;
+  --green: #22C55E;
+  --green-dim: rgba(34,197,94,0.15);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --radius-xs: 6px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+  background: var(--bg-dark);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+/* HERO */
+.hero {
+  padding: 48px 24px 40px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: ''; position: absolute; top: -120px; right: -80px; width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(255,103,25,0.08) 0%, transparent 70%); border-radius: 50%;
+}
+.hero-inner { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; }
+.hero-badge {
+  display: inline-block; background: rgba(255,103,25,0.12); border: 1px solid rgba(255,103,25,0.25);
+  padding: 6px 16px; border-radius: 20px; font-size: 12px; font-weight: 700;
+  letter-spacing: 1.5px; text-transform: uppercase; color: var(--orange); margin-bottom: 20px;
+}
+.hero h1 {
+  font-size: clamp(26px, 5vw, 40px); font-weight: 900; line-height: 1.15;
+  margin-bottom: 14px; letter-spacing: -0.5px;
+}
+.hero h1 span { color: var(--orange); }
+.hero p { font-size: 16px; color: var(--text-muted); max-width: 480px; margin: 0 auto; line-height: 1.7; }
+
+/* CONTAINER */
+.container { max-width: 720px; margin: 0 auto; padding: 0 24px 60px; }
+
+/* CARD */
+.card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 32px; margin-bottom: 20px;
+  position: relative;
+}
+
+/* FORM */
+.field { margin-bottom: 20px; }
+.field-label {
+  display: block; font-size: 13px; font-weight: 700; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px;
+}
+.field-hint { font-size: 13px; color: var(--text-dim); margin-top: 4px; }
+.input {
+  width: 100%; padding: 14px 16px; background: var(--bg-input); border: 1px solid var(--border);
+  border-radius: var(--radius-xs); font-family: inherit; font-size: 15px; color: var(--text);
+  outline: none; transition: border-color 0.2s;
+}
+.input:focus { border-color: var(--orange); }
+.input::placeholder { color: var(--text-dim); }
+
+.input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 540px) { .input-row { grid-template-columns: 1fr; } }
+
+.input-prefix {
+  position: relative;
+}
+.input-prefix .prefix {
+  position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+  font-size: 15px; color: var(--text-dim); pointer-events: none; font-weight: 600;
+}
+.input-prefix .input { padding-left: 32px; }
+
+/* TASK ROWS */
+.task-block {
+  background: var(--bg-input); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 20px; margin-bottom: 12px;
+  transition: border-color 0.2s;
+}
+.task-block:focus-within { border-color: rgba(255,103,25,0.4); }
+.task-header {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;
+}
+.task-number {
+  font-size: 12px; font-weight: 700; color: var(--orange);
+  text-transform: uppercase; letter-spacing: 1px;
+}
+.task-remove {
+  background: none; border: none; color: var(--text-dim); cursor: pointer;
+  font-size: 18px; padding: 0 4px; transition: color 0.2s; line-height: 1;
+}
+.task-remove:hover { color: #E53E3E; }
+.task-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; }
+@media (max-width: 540px) { .task-grid { grid-template-columns: 1fr; } }
+.task-field-label { font-size: 12px; font-weight: 600; color: var(--text-dim); margin-bottom: 6px; }
+.task-input {
+  width: 100%; padding: 10px 12px; background: var(--bg-dark); border: 1px solid var(--border);
+  border-radius: var(--radius-xs); font-family: inherit; font-size: 14px; color: var(--text);
+  outline: none; transition: border-color 0.2s;
+}
+.task-input:focus { border-color: var(--orange); }
+.task-input::placeholder { color: var(--text-dim); }
+
+.add-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: none; border: 1px dashed var(--border); color: var(--text-muted);
+  padding: 12px 20px; border-radius: var(--radius-xs); font-family: inherit;
+  font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+  width: 100%; justify-content: center;
+}
+.add-btn:hover { border-color: var(--orange); color: var(--orange); }
+
+/* RESULTS */
+.results-card {
+  background: var(--bg-card); border: 2px solid var(--orange);
+  border-radius: var(--radius); padding: 32px; margin-bottom: 20px;
+  position: relative; overflow: hidden;
+}
+.results-card::before {
+  content: ''; position: absolute; top: -60px; right: -60px; width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(255,103,25,0.06) 0%, transparent 70%); border-radius: 50%;
+}
+
+.results-header {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 24px;
+}
+.results-header h2 { font-size: 20px; font-weight: 800; }
+
+.results-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+@media (max-width: 540px) { .results-grid { grid-template-columns: 1fr; } }
+
+.result-item {
+  background: var(--bg-input); border-radius: var(--radius-sm); padding: 20px; text-align: center;
+}
+.result-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-dim); margin-bottom: 8px; }
+.result-value { font-size: 28px; font-weight: 900; color: var(--orange); letter-spacing: -1px; }
+.result-sub { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+
+.result-item.highlight {
+  background: var(--green-dim); border: 1px solid rgba(34,197,94,0.3);
+}
+.result-item.highlight .result-value { color: var(--green); }
+
+/* ANNUAL BANNER */
+.annual-banner {
+  background: linear-gradient(135deg, rgba(255,103,25,0.1) 0%, rgba(255,103,25,0.03) 100%);
+  border: 1px solid rgba(255,103,25,0.2); border-radius: var(--radius-sm);
+  padding: 24px; text-align: center;
+}
+.annual-value { font-size: 36px; font-weight: 900; color: var(--orange); letter-spacing: -1px; }
+.annual-label { font-size: 14px; font-weight: 600; color: var(--text-muted); margin-top: 4px; }
+.annual-hours { font-size: 15px; color: var(--text-muted); margin-top: 8px; }
+.annual-hours strong { color: var(--green); font-weight: 700; }
+
+/* SKILL SUMMARY */
+.skill-summary {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 28px; text-align: center;
+}
+.skill-summary h3 { font-size: 16px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; }
+.skill-name-display {
+  font-size: 24px; font-weight: 900; color: var(--text); margin-bottom: 4px;
+  min-height: 36px;
+}
+.skill-name-display.empty { color: var(--text-dim); font-weight: 500; font-size: 16px; }
+.skill-tagline { font-size: 14px; color: var(--text-dim); }
+
+/* EMPTY STATE */
+.empty-state {
+  text-align: center; padding: 40px 20px; color: var(--text-dim);
+}
+.empty-state .empty-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.5; }
+.empty-state p { font-size: 15px; }
+
+/* FOOTER */
+.footer {
+  text-align: center; padding: 32px 24px; font-size: 13px; color: var(--text-dim);
+  border-top: 1px solid var(--border);
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Hour 3 — Build Your Own</div>
+    <h1>How much time will your <span>Claude Skill</span> save you?</h1>
+    <p>Name the skill you want to build, add the tasks it will handle, and see exactly how much time and money you'll reclaim.</p>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- SKILL NAME -->
+  <div class="card">
+    <div class="field" style="margin-bottom:0;">
+      <label class="field-label">What's your Claude Skill?</label>
+      <input type="text" class="input" id="skillName" placeholder="e.g. Weekly Report Generator, Email Triage Assistant, Meeting Prep Bot..." oninput="update()">
+      <div class="field-hint">Give it a name — this is the skill you'll build today.</div>
+    </div>
+  </div>
+
+  <!-- HOURLY RATE -->
+  <div class="card">
+    <div class="field" style="margin-bottom:0;">
+      <label class="field-label">Your hourly rate (or estimate)</label>
+      <div class="input-row">
+        <div class="input-prefix">
+          <span class="prefix">$</span>
+          <input type="number" class="input" id="hourlyRate" value="125" min="0" step="5" oninput="update()">
+        </div>
+        <div>
+          <select class="input" id="rateType" onchange="update()" style="cursor:pointer;">
+            <option value="hourly">Per hour</option>
+            <option value="annual">Annual salary</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-hint" id="rateHint">Used to calculate the dollar value of your time saved.</div>
+    </div>
+  </div>
+
+  <!-- TASKS -->
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <div>
+        <div class="field-label" style="margin-bottom:2px;">Tasks this skill will handle</div>
+        <div class="field-hint" style="margin-top:0;">What do you currently do manually that this skill will automate?</div>
+      </div>
+    </div>
+
+    <div id="taskContainer"></div>
+
+    <button class="add-btn" onclick="addTask()" id="addBtn">
+      <span style="font-size:18px;">+</span> Add another task
+    </button>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="resultsSection" style="display:none;">
+
+    <!-- SKILL SUMMARY -->
+    <div class="skill-summary" style="margin-bottom:20px;">
+      <h3>Your Claude Skill</h3>
+      <div class="skill-name-display" id="skillNameDisplay"></div>
+      <div class="skill-tagline" id="skillTagline"></div>
+    </div>
+
+    <!-- STATS -->
+    <div class="results-card">
+      <div class="results-header">
+        <h2>Your time back</h2>
+      </div>
+
+      <div class="results-grid">
+        <div class="result-item">
+          <div class="result-label">Hours saved / week</div>
+          <div class="result-value" id="weeklyHours">0</div>
+        </div>
+        <div class="result-item">
+          <div class="result-label">Hours saved / month</div>
+          <div class="result-value" id="monthlyHours">0</div>
+        </div>
+        <div class="result-item highlight">
+          <div class="result-label">Hours saved / year</div>
+          <div class="result-value" id="yearlyHours">0</div>
+        </div>
+      </div>
+
+      <div class="annual-banner">
+        <div class="annual-value" id="annualSavings">$0</div>
+        <div class="annual-label">value of time reclaimed per year</div>
+        <div class="annual-hours" id="annualContext"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- EMPTY STATE -->
+  <div id="emptyState" class="empty-state">
+    <div class="empty-icon">&#8593;</div>
+    <p>Add at least one task above to see your results</p>
+  </div>
+
+</div>
+
+<div class="footer">
+  How to Reclaim 10+ Hours Every Week With Claude &middot; Ruben Hassid
+</div>
+
+<script>
+let taskCount = 0;
+
+function addTask() {
+  const container = document.getElementById('taskContainer');
+  if (container.children.length >= 5) return;
+
+  taskCount++;
+  const id = taskCount;
+
+  const block = document.createElement('div');
+  block.className = 'task-block';
+  block.id = `task-${id}`;
+  block.innerHTML = `
+    <div class="task-header">
+      <span class="task-number">Task ${container.children.length + 1}</span>
+      <button class="task-remove" onclick="removeTask(${id})" title="Remove">&times;</button>
+    </div>
+    <div class="task-grid">
+      <div>
+        <div class="task-field-label">What's the task?</div>
+        <input type="text" class="task-input" placeholder="e.g. Writing weekly status emails" oninput="update()">
+      </div>
+      <div>
+        <div class="task-field-label">Minutes each time</div>
+        <input type="number" class="task-input" placeholder="30" min="0" oninput="update()">
+      </div>
+      <div>
+        <div class="task-field-label">Times per week</div>
+        <input type="number" class="task-input" placeholder="5" min="0" oninput="update()">
+      </div>
+    </div>
+  `;
+  container.appendChild(block);
+  updateAddButton();
+  update();
+}
+
+function removeTask(id) {
+  const el = document.getElementById(`task-${id}`);
+  if (el) el.remove();
+  renumberTasks();
+  updateAddButton();
+  update();
+}
+
+function renumberTasks() {
+  const blocks = document.querySelectorAll('#taskContainer .task-block');
+  blocks.forEach((block, i) => {
+    block.querySelector('.task-number').textContent = `Task ${i + 1}`;
+  });
+}
+
+function updateAddButton() {
+  const btn = document.getElementById('addBtn');
+  const count = document.querySelectorAll('#taskContainer .task-block').length;
+  btn.style.display = count >= 5 ? 'none' : 'flex';
+}
+
+function getHourlyRate() {
+  const rateType = document.getElementById('rateType').value;
+  const rawValue = parseFloat(document.getElementById('hourlyRate').value) || 0;
+
+  if (rateType === 'annual') {
+    return rawValue / 2080; // 40hrs * 52 weeks
+  }
+  return rawValue;
+}
+
+function update() {
+  const hourlyRate = getHourlyRate();
+  const skillName = document.getElementById('skillName').value.trim();
+
+  // Update rate hint
+  const rateType = document.getElementById('rateType').value;
+  const hint = document.getElementById('rateHint');
+  if (rateType === 'annual') {
+    hint.textContent = `That's ~$${Math.round(hourlyRate)}/hr. Used to calculate the dollar value of your time saved.`;
+  } else {
+    hint.textContent = 'Used to calculate the dollar value of your time saved.';
+  }
+
+  // Calculate totals
+  const taskBlocks = document.querySelectorAll('#taskContainer .task-block');
+  let totalMinutesPerWeek = 0;
+  let hasAnyTask = false;
+
+  taskBlocks.forEach(block => {
+    const inputs = block.querySelectorAll('.task-input');
+    const minutes = parseFloat(inputs[1].value) || 0;
+    const frequency = parseFloat(inputs[2].value) || 0;
+    if (minutes > 0 && frequency > 0) hasAnyTask = true;
+    totalMinutesPerWeek += minutes * frequency;
+  });
+
+  const weeklyHours = totalMinutesPerWeek / 60;
+  const monthlyHours = weeklyHours * 4.33;
+  const yearlyHours = weeklyHours * 52;
+  const annualValue = yearlyHours * hourlyRate;
+
+  // Show/hide results
+  const resultsSection = document.getElementById('resultsSection');
+  const emptyState = document.getElementById('emptyState');
+
+  if (hasAnyTask) {
+    resultsSection.style.display = 'block';
+    emptyState.style.display = 'none';
+  } else {
+    resultsSection.style.display = 'none';
+    emptyState.style.display = 'block';
+    return;
+  }
+
+  // Update skill name display
+  const nameDisplay = document.getElementById('skillNameDisplay');
+  const tagline = document.getElementById('skillTagline');
+  if (skillName) {
+    nameDisplay.textContent = skillName;
+    nameDisplay.classList.remove('empty');
+    tagline.textContent = `${taskBlocks.length} task${taskBlocks.length !== 1 ? 's' : ''} automated`;
+  } else {
+    nameDisplay.textContent = 'Name your skill above';
+    nameDisplay.classList.add('empty');
+    tagline.textContent = '';
+  }
+
+  // Update numbers
+  document.getElementById('weeklyHours').textContent = formatHours(weeklyHours);
+  document.getElementById('monthlyHours').textContent = formatHours(monthlyHours);
+  document.getElementById('yearlyHours').textContent = formatHours(yearlyHours);
+  document.getElementById('annualSavings').textContent = '$' + Math.round(annualValue).toLocaleString();
+
+  // Context line
+  const ctx = document.getElementById('annualContext');
+  if (yearlyHours >= 40) {
+    const weeks = (yearlyHours / 40).toFixed(1);
+    ctx.innerHTML = `That's <strong>${weeks} full work weeks</strong> you're getting back`;
+  } else if (yearlyHours >= 8) {
+    const days = (yearlyHours / 8).toFixed(1);
+    ctx.innerHTML = `That's <strong>${days} full work days</strong> you're getting back`;
+  } else {
+    ctx.innerHTML = `Every hour counts`;
+  }
+}
+
+function formatHours(h) {
+  if (h < 1) return Math.round(h * 60) + 'm';
+  if (h % 1 === 0) return h;
+  return h.toFixed(1);
+}
+
+// Start with two empty tasks
+document.addEventListener('DOMContentLoaded', function() {
+  addTask();
+  addTask();
+});
+</script>
+
+</body>
+</html>
